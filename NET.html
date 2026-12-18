@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NET — La pioggia che accende la rete</title>
+<meta name="description" content="NET, installazione generativa in loop continuo di ANDAREXGIARDINI (2027): la pioggia cade a caso e ogni caduta apre una radicazione e un processo di vita nel punto esatto d'impatto — alghe, muschi, felci, funghi, alberi. I processi si sommano, la rete si carica, l'opera non ha fine. Pannello 16:9 montato in verticale, 1080x1920.">
+<meta name="claude:search" content="Installazione generativa in loop continuo: le gocce cadono a caso, ogni caduta apre una radicazione e un processo di vita nel punto esatto in cui tocca il suolo, e i processi si sommano. Pannello 16:9 montato in verticale, 1080x1920.">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#spr,#sc1,#sc2,#sc3{display:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:#000}
+#foot{position:fixed;left:0;right:0;bottom:0;
+      padding:calc(13px*var(--k,1)) calc(26px*var(--k,1)) calc(15px*var(--k,1));
+      border-top:1px solid rgba(130,170,160,.20);background:rgba(0,0,0,.40);
+      font-family:"Bodoni 72 Book","Bodoni 72",Georgia,serif;color:#7fa49e;pointer-events:none}
+#foot .row{display:flex;align-items:baseline;justify-content:space-between;gap:20px}
+#foot .ttl{margin:0;font-weight:400;font-size:calc(25px*var(--k,1));letter-spacing:.44em;color:#dff0ec;text-transform:uppercase;line-height:1}
+#foot .ttl em{font-style:normal;font-size:calc(11.5px*var(--k,1));letter-spacing:.26em;
+               color:#71958e;margin-left:calc(16px*var(--k,1))}
+#foot .ctl{font-family:Georgia,serif;font-size:calc(14px*var(--k,1));letter-spacing:.22em;white-space:nowrap}
+#foot .ctl button{background:none;border:0;margin:0;padding:calc(3px*var(--k,1)) calc(2px*var(--k,1));
+                 font:inherit;letter-spacing:inherit;color:#9ab9b3;opacity:.45;cursor:pointer;
+                 pointer-events:auto;transition:opacity .2s,color .2s}
+#foot .ctl button:hover{opacity:.9;color:#dff0ec}
+#foot .ctl button:focus-visible{outline:1px solid rgba(223,240,236,.55);outline-offset:2px}
+#foot .ctl i{font-style:normal;opacity:.32}
+body:not(.paused) #pPlay,body.paused #pStop,body:not(.mute) #pAudio{opacity:1;color:#dff0ec}
+/* Il suono e' attivo per default: se il browser non ha ancora autorizzato
+   l'avvio, il pulsante respira per dire "un tocco e parte". */
+body.sospeso #pAudio{opacity:.45;animation:respira 2.6s ease-in-out infinite}
+@keyframes respira{0%,100%{opacity:.28}50%{opacity:.95}}
+#foot .leg{margin-top:calc(11px*var(--k,1));font-size:calc(14px*var(--k,1));
+           letter-spacing:.06em;line-height:1.7;color:#8fb0aa;text-transform:uppercase}
+#foot .leg em{font-style:italic;letter-spacing:.02em;color:#c2ded9;text-transform:none}
+/* Senza JavaScript la pagina e' spoglia: qui c'e' il testo che spiega
+   l'opera, per chi arriva dal link senza contesto. */
+#nojs{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;
+      text-align:center;padding:8vh 6vw;background:#000;color:#8fb0aa;font-family:Georgia,serif}
+#nojs h1{font-family:"Bodoni 72 Book","Bodoni 72",Georgia,serif;font-weight:400;
+          font-size:34px;letter-spacing:.44em;color:#dff0ec;margin:0 0 16px;text-transform:uppercase}
+#nojs h2{font-weight:400;font-size:11.5px;letter-spacing:.26em;color:#71958e;margin:0 0 38px;text-transform:uppercase}
+#nojs p{max-width:36em;margin:0 0 16px;font-size:15px;line-height:1.9;letter-spacing:.02em}
+#nojs em{font-style:italic;color:#c2ded9}
+#nojs .hint{color:#71958e;font-size:13px;letter-spacing:.06em;margin-top:12px}
+</style>
+</head>
+<body>
+<img id="spr" alt="" src="data:image/png;base64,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">
+<img id="sc1" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAACWCAMAAAAc0dNcAAAAwFBMVEV+59MAAACG9uGA6tZ///+q//+Z//985tF71cWE8Nz///+E8t185M8A//+C7Nh8v7yA69Zq/81//7+A6dZ22sSL/OaZ/8yC7dhuxbB949CZzMyB59eC7tiG1M5959N//39V//+G895uzMx85No/f3961bJ/59NVqqqE7OJmzP8A/3+F8dmE7NlV1Kp53MmG9eFz176qqv9V/6p+5tNzzrt/f/+q/6oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADWcvvUAAAAQHRSTlP8AP76AgMFYB6MAfxRAYsGVwUEcCfXBdARLQUzsBXRAgPDBhgEEJMDGwUCcxsGQ4kzAwOpNQIDAAAAAAAAAAAAnlB2BgAAAVpJREFUeNrt18eSgzAQRVE9SWBbIIHJOOfJOfz/p02THJjybGYrqqiSfNzN+jKcHiWXZzfWHd4jGTiOlI7qib7vBnviuMctWXAmWgK7xA8HYVgWgJRHoePcNzljIp+FW6iVbiWSCAZr7nFOb2pegadalI6wCdf0q2BCkJrtbg9F4kjcTNdcMFpWvTyNC42IZKyQHDzOuofzxTMwrgTwF57XTFSPJ+IM35ItHRLGBTsNeWYPuEySDC6Fm6ST/sxoeG3GihUrVqxYsWLFihUrVv4jvujJ/OpM+fc2bOoy6kTUZTSEckiopj66mqqAMx8IFBWYQuGn7TpRLTskGpOq2pBhaKjWmsjifDYtJkrVpTfW+DRpW3p8RrsmqmlAvQIe41x4Hhe5KVXTm0030mnox2b08hCWXYi2FRpUl/n0luJOZcuLcq3/po+nc4nu6Gv4Cn7VbjUxdt230/UHBB0qXLVlMRUAAAAASUVORK5CYII=">
+<img id="sc2" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAACWCAMAAADkMSirAAAAwFBMVEV+59MAAACK++Z///////+A6tZ//79+5tJ62sGF8d1z/9KE8dyB7Nay//+D8dyB7Ndvu6uI+OSN19KV+/V74M2q/6p748+Z/8xV/6p428VmzMwA//9217B/4s9y0byB6tWA69iL+udmzJmD5MpVqn9/f39Vqqp/f/8//7974cx53s5/6NN53MoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABxT4SgAAAAQHRSTlP9AP4DAfoEnBzABbhvBPiXDdMKDFADcAUDPAUBBhskSau1BR0GAgMCBCNvoFIAAAAAAAAAAAAAAAAAAAAAAAAASvASAAAAAN9JREFUeNrt1tlWwyAQgGFmIalAIEtbbe3i0kVt3//5HCDRXPgAXjAXOXO+ANe/gnGYp02l77MhqozhX6Ih/29WEzUAB1cHtwHYZnq6wPLVI+rOtfAWiSs4dui11oiu3V2FBjhYVGkQ77ATMrD2XulsNyJWTFBjBiG7AFLy1IweChUqVKhQoUKFCv1DsvtMYXbq/e+LEoG1/qEXYlZAsOlSKmpJxS/oY1Cak8NkHsNi28TsrLh1HcYJn9DmOH0EWgZr7bqXdUzYleTsfuBUrlPoUk/Src0sdGP9ftB5XL8BfuUg+s20UtoAAAAASUVORK5CYII=">
+<img id="sc3" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB0AAACWCAMAAAAVOnMmAAAAwFBMVEWE8t6D8NsA/39VVVV538pyybtmmZlmmWZ//3+ZzMwAAP9+59MAAACI+ON+//+A6tZ62M+q//995tKF8d2D5tVfn5////+E8t1VqqoA//95/9SB69aB69aC7dl8vb2K+uaO+tF+6tF648+qqqp51Ld21sWC6tZV//9pyLd75NB95dFV/6p/f39//78A/wCx/7GD8duZ//9mzJly1Lw/f39x4uKG8uB53MmH6dR/6NV+6dNfv59mzMxxqqoAf39cubnevjI8AAAAQHRSTlOkagID8yYFBQIFAf0A/gL5CgOIrz0IAfwDAQaQcqoFzwwbUQMJMUkDEnI9AwIEAQPUBQUvBAlHVhLXvQgFCQILDlpQIwAAAdBJREFUeNrt2Ndy2zAQBVA61QkXjWQWAJtEUpLVix3XtP//qyyoEqrY75nBjirPLCQ+3htAdzjnR9+DwyfkM+7GGH5BzW2qbsxM8Q23p8pV50zenCpHuO7T3HOLgEeKBuD73SiPoizLp5J+ZtFRBTCur2IRCiHWwVV1C/z3cqeK7mNcxz2mGXPPXjSko9RWkf6QrGO6rN0yva/zyrxfoFOO1n6eBoyJMAyFe9B2/hEsLQVwswEYTjTT4W4+CMZeHt1tOKUbrV802262I1gYDUjnAZIOJqEWe3UvTBdJw20ZcK5gHIVsv9cOY3EyAJCtygs6+vGWTjsqzk/+5tWrV69evXr16tWrV69e/wvNLmj51u6INH1dfzlFivf3kdD/VDgtkk9fQQVgJODkWevuMiXcJzCIpCml44ztj24DLnue9EGuXLJeWRiPeowdNil5Z0Ow6apN5Qszr/LefptytS6mA1C43CZ66gLuImKtdZvqi8cUVLnL+0tbgqnywoV5OmGdudyM80NX8JOS+bCOipgmyxNXZxy1EBT953+S5OEhqVIqMBCPtHHFAcintC0sSjxpP6ySbcWBpr8x590IV7N3bYHScDxXWp+lSn5pOlf+AkVo88eeqpigAAAAAElFTkSuQmCC">
+<noscript>
+  <div id="nojs">
+    <h1>NET</h1>
+    <h2>BY ANDAREXGIARDINI 2027</h2>
+    <p>Installazione generativa in loop continuo. La pioggia cade a caso e ogni caduta apre una <em>radicazione</em> e un processo di vita nel punto esatto in cui tocca il suolo: alghe, muschi, felci, funghi, alberi. I processi si sommano, la rete si carica, e il pezzo non ha fine.</p>
+    <p>Pannello 16:9 montato in verticale, 1080&times;1920. L'opera e' generata dal vivo nel browser: nessun video, nessun file esterno.</p>
+    <p class="hint">Questa opera richiede JavaScript per essere mostrata.</p>
+  </div>
+</noscript>
+<div id="stage"><canvas aria-label="Animazione generativa: la pioggia cade a caso e accende la rete sotterranea"></canvas></div>
+<footer id="foot">
+  <div class="row">
+    <h1 class="ttl">NET<em>BY ANDAREXGIARDINI 2027</em></h1>
+    <span class="ctl"><button id="pPlay" type="button" title="Avvia il processo (P)">PLAY</button> <i>|</i> <button id="pStop" type="button" title="Ferma il processo (P)">STOP</button> <i>|</i> <button id="pReload" type="button" title="Ricomincia da capo (R)">RELOAD</button> <i>|</i> <button id="pAudio" type="button" title="Suono on/off (A)">♪</button></span>
+  </div>
+  <div class="leg">Alghe <em>Ulva lactuca</em> · Muschi <em>Bryum argenteum</em> · Felci <em>Pteridium aquilinum</em> · Funghi <em>Mycena arcangeliana</em> · Alberi <em>Fagus sylvatica</em> · Radici <em>Secale cereale</em></div>
+</footer>
+<script>
+/* =====================================================================
+   LA PIOGGIA CHE ACCENDE LA RETE
+   installazione · processo continuo · pannello 16:9 montato in verticale
+   ---------------------------------------------------------------------
+   1. impianto     il fotogramma 9:16, la scala, il ridimensionamento
+   2. palette      i colori, la luminescenza, il caso deterministico
+   3. generazione  la rete madre: scheletro, radici, capillari
+   4. tracciato    le primitive e l'accumulatore di tratti
+   5. gocce        le cadute, le radicazioni, i ciuffi di vita
+   6. loop         il ciclo infinito, la tastiera, il ridimensionamento
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- 1 */
+const VW=1080, VH=1920;            // il fotogramma: pannello 16:9 montato in verticale
+const SS=2;                        // risoluzione interna x2: i tratti fini restano netti
+const Q=new URLSearchParams(location.search);
+const T0=+(Q.get('t')||0);       // da dove far partire il processo
+const STILL=+(Q.get('still')||0);// un solo fotogramma: anteprima, stampa, verifica
+const c=document.querySelector('canvas'), x=c.getContext('2d',{alpha:false});
+const foot=document.getElementById('foot');
+const SPR=document.getElementById('spr');   // la goccia, come immagine
+const SCI=[document.getElementById('sc1'),document.getElementById('sc2'),document.getElementById('sc3')];   // la scia: tre trattini
+let W=VW,H=VH,G=0,IS=0,segs=[],I=[],start=null,paused=false,T=0;
+let hold=0,holdAt=0;                 // il tempo fermo: niente salti alla ripresa
+let gseed=20261218;                 // il caso e' deterministico: il pezzo e' sempre lo stesso
+const R=()=>{gseed=(Math.imul(gseed,1664525)+1013904223)>>>0;return gseed/4294967296;};
+const cl=v=>v<0?0:v>1?1:v;
+const sm=v=>{v=cl(v);return v*v*(3-2*v);};   // morbidezza: nessuno scatto
+
+/* Il respiro. La composizione cresce e si satura — ma non deve mai
+   gelare: un'onda lunga attraversa la boscaglia, le foglie d'oro, la rete
+   madre e il sotterraneo. Il ciclo e' di quattro minuti, e ogni pianta,
+   ogni ciuffo, ogni ramo ha la sua fase: non si muovono insieme, ma a
+   ondate, come il vento che passa. Il pezzo continua a cambiare faccia
+   anche quando ha gia' raccolto tutto quello che aveva da raccogliere. */
+const RESPIRO=240;                       // secondi per un ciclo
+const respiro=(T,ph)=>1+.18*Math.sin(T/RESPIRO*Math.PI*2+ph);
+
+
+/* ---------------------------------------------------------------- 2 */
+const C={
+  ink:'#e9e6dc',      // la matita calda: le radici asciutte
+  wet:'#5fd8ff',      // l'acqua e i minerali nella rete
+  ground:'#31524c',   // la linea del suolo
+  drop:'#8fe9ff',     // la goccia, la pioggia, l'evaporazione
+  tree:'#4a4f55',    // il disegno dell'albero
+  algae:'#3fae7a',   // le alghe
+  moss:'#7fd070',    // muschi ed epatiche
+  fern:'#46c98b',    // le felci
+  wave:'#aef6ff',    // il riflesso pulsante
+  pulse:'#7b6fd6',   // la pulsazione della rete
+  dead:'#8a6a52',    // la sostanza invecchiata
+  amber:'#e8a95a',   // gli zuccheri
+  capL:'#cbbfff',capF:'#8a5fd1',capG:'#8a7cff',
+  sugar:'#ffc14d',water:'#4de3ff',
+  leaf:'#b0703c',leaf2:'#9dff8a',
+  tip:'#dffcff',
+  gold:'#e8b33c',     // l'oro delle foglie
+  gold2:'#f8de9b',    // l'oro chiaro, la luce sulle foglie
+  lumG:'#8dff6a',    // la luminescenza verde
+  lumR:'#ff5a42'     // la luminescenza rossa
+};
+const LUM=[C.amber,C.wet,C.pulse,C.fern];   // la luminescenza alternata delle radici
+
+
+/* ---------------------------------------------------------------- 3 */
+/* La rete madre: il vuoto, il paletto, il terreno, la scala di profondita'.
+   Vive per sempre, e le gocce la caricano.                             */
+function branch(px,py,a,len,depth,t,root){
+  if(depth<=0||segs.length>2600)return;
+  const na=a+(R()-.5)*.9, nx=px+Math.cos(na)*len, ny=Math.max(G+4,py+Math.sin(na)*len);
+  const d=root?.7:.55;
+  segs.push({px,py,nx,ny,mx:(px+nx)/2+(R()-.5)*len*.6,my:(py+ny)/2+(R()-.5)*len*.6,t,d,w:root?depth*.55:.55,root});
+  branch(nx,ny,na,len*.96,depth-1,t+d,root);
+  if(R()<(root?.3:.22))branch(nx,ny,na+(R()<.5?-1:1)*(.6+R()),len,depth-(root?3:2),t+d,false);
+}
+
+/* I capillari sotto terra: piu' generazioni, piu' sottili. */
+function grow(a,b,ang,len,w,n,d,root){
+  if(n<1||I.length>10000)return;
+  ang+=(R()-.5)*.8;const nx=a+Math.cos(ang)*len;let ny=b+Math.sin(ang)*len;
+  ny=root?Math.min(H*.95,Math.max(IS+3,ny)):Math.min(IS-3,ny);
+  I.push([a,b,nx,ny,w,d]);
+  grow(nx,ny,ang,len*.93,w*.80,n-1,d+1,root);
+  if(R()<.72)grow(nx,ny,ang+(R()<.5?-1:1)*(.5+R()*.7),len*.8,w*.62,n-3,d+1,root);
+  if(!root&&R()<.34)grow(nx,ny,ang+(R()<.5?-1:1)*(.9+R()*.9),len*.42,w*.42,n-3,d+1,root);
+}
+
+function initInk(){
+  I=[];IS=G;const s=W/9;
+  for(let i=0;i<9;i++)grow(W/2,IS,.04+i*(Math.PI-.08)/8,s*(i>2&&i<6?.95:1.12),2.0,13,0,true);
+  const step=H*.022;
+  for(let i=0;i<15;i++){const y=IS-i*step;I.push([W/2,y,W/2,y-step,3.4-i*.22,i*.5]);
+    for(const side of[-1,1])grow(W/2,Math.min(y,IS),-Math.PI/2+side*(1.35-i*.04),s*(.72-i*.030),1.25,9,i*.5+1,false)}
+}
+
+function init(){
+  gseed=20261218;                       // la rete madre e' sempre la stessa
+  const r=Math.min(SS,Math.sqrt(3840*2160/(VW*VH)));   // mai oltre 3840x2160: la memoria e' un limite
+  if(c.width!==VW*r||c.height!==VH*r){c.width=VW*r;c.height=VH*r;}
+  x.setTransform(r,0,0,r,0,0);
+  W=VW;H=VH;
+  G=H*.40;                                   // il suolo: sopra, il 60% e' radici
+  segs=[];const s=W/9;
+  for(let i=-1;i<=1;i++)branch(W/2,G,Math.PI/2+i*.55+(R()-.5)*.22,s,8,6+Math.abs(i),true);
+  for(const q of segs.filter((q,i)=>i%9==4))branch(q.nx,q.ny,R()*7,s*.8,11,q.t+4,false);
+  initInk();
+  initTips();
+  initBosco();
+  initLuciole();
+}
+
+/* ---------------------------------------------------------------- 4 */
+/* L'accumulatore: i tratti con lo stesso colore, spessore e opacita'
+   vengono raccolti in un unico Path2D e tracciati una volta sola.      */
+let BATCH=null;
+function flush(){
+  if(!BATCH)return;
+  for(const k of BATCH.keys()){
+    const q=k.split('|');
+    x.globalAlpha=+q[1];x.strokeStyle=q[0];x.lineWidth=+q[2];
+    x.stroke(BATCH.get(k));
+  }
+  BATCH.clear();
+}
+function add(key,fn){
+  let p=BATCH.get(key);
+  if(!p){p=new Path2D();BATCH.set(key,p);}
+  fn(p);
+}
+const aB=v=>Math.round(cl(v)*16)/16;   // 17 livelli di opacita'
+const wB=v=>Math.round(v*4)/4;         // spessori quantizzati
+
+function line(a,b,c2,d,col,w,al){
+  const key=col+'|'+aB(al)+'|'+wB(w);
+  add(key,p=>{p.moveTo(a,b);p.lineTo(c2,d);});
+}
+function curve(a,b,c2,d,e,f,col,w,al){
+  const key=col+'|'+aB(al)+'|'+wB(w);
+  add(key,p=>{p.moveTo(a,b);p.quadraticCurveTo(c2,d,e,f);});
+}
+function dot(a,b,r,col,al,gl){
+  x.globalAlpha=al;x.fillStyle=col;
+  if(gl!==0){x.globalAlpha=al*.28;x.beginPath();x.arc(a,b,r*2.6,0,7);x.fill();x.globalAlpha=al;}
+  x.beginPath();x.arc(a,b,r,0,7);x.fill();
+}
+
+/* La chioma e i rami sopra terra. */
+function tree(a,b,ang,len,n,k,f){
+  if(n<1||k<=0)return;const j=sm(cl(k)),ex=a+Math.cos(ang)*len*j,ey=b+Math.sin(ang)*len*j;
+  line(a,b,ex,ey,n<3?C.fern:C.tree,n,f*.8);
+  if(k>1){tree(ex,ey,ang-.5,len*.75,n-1,k-1,f);tree(ex,ey,ang+.45,len*.75,n-1,k-1,f)}
+}
+
+/* Le cime degli alberi: da li' comincia la crescita delle foglie. */
+let TIPS=[],TIPMAX=1;
+function initTips(){
+  TIPS=[];const u=(H-G)/24;
+  const walk=(a,b,ang,len,n,d)=>{
+    if(n<1)return;
+    const ex=a+Math.cos(ang)*len,ey=b+Math.sin(ang)*len;
+    walk(ex,ey,ang-.5,len*.75,n-1,d+1);
+    walk(ex,ey,ang+.45,len*.75,n-1,d+1);
+    TIPS.push({x:ex,y:ey,a:ang,d:d});
+  };
+  walk(0,0,-Math.PI/2,u*6,6,0);
+  TIPMAX=1;for(const t of TIPS)if(-t.y>TIPMAX)TIPMAX=-t.y;
+}
+
+/* Le foglie d'oro: crescono lentamente dalle cime, e scendono lungo la chioma.
+   Ogni foglia appare un poco dopo la precedente e si allunga: il vento non c'e',
+   il tempo basta da solo.                                                          */
+function foglie(tx,ty,ang,dep,k,f){
+  const hy=cl(-(ty-G)/TIPMAX);                    // 1 alla cima, 0 in basso
+  const th=Math.max((dep+1)/8,.58+.36*(1-hy));    // prima le cime, poi il basso
+  const g=cl((k-th)/.42);if(g<=0)return;
+  if(dep>=5){                              // le cime: un ciuffo fitto di foglioline
+    for(let i=0;i<10;i++){
+      const q=cl((g-i*.09)/.44);if(q<=0)continue;
+      const a=ang+(i-4.5)*.20+.10;          // il ventaglio
+      const d=(3+i*3.4)*q;                 // 3..37 px dal ramo
+      const L=14+26*q;                     // 14..40 px: la foglia stilizzata
+      const x0=tx+Math.cos(a)*d,y0=ty+Math.sin(a)*d;
+      const x1=x0+Math.cos(a+.30)*L,y1=y0+Math.sin(a+.30)*L;
+      curve(x0,y0,(x0+x1)/2+Math.cos(a)*3.4,(y0+y1)/2+Math.sin(a)*3.4,x1,y1,
+            i%2?C.gold2:C.gold,1.1+1.2*q,f*q);
+    }
+  }else if(dep>=4){                          // i rami esterni: quattro foglioline
+    for(let i=0;i<4;i++){
+      const q=cl((g-i*.15)/.46);if(q<=0)continue;
+      const a=ang+(i-1.5)*.40+.06;
+      const d=(5+i*4)*q,L=12+22*q;
+      const x0=tx+Math.cos(a)*d,y0=ty+Math.sin(a)*d;
+      const x1=x0+Math.cos(a+.30)*L,y1=y0+Math.sin(a+.30)*L;
+      curve(x0,y0,(x0+x1)/2+Math.cos(a)*2.8,(y0+y1)/2+Math.sin(a)*2.8,x1,y1,
+            i%2?C.gold2:C.gold,1+1.1*q,f*q);
+    }
+  }else if(dep>=2){                          // i rami della chioma: si riempiono di foglie
+    const n=dep>=3?3:2;
+    for(let i=0;i<n;i++){
+      const q=cl((g-i*.18)/.48);if(q<=0)continue;
+      const a=ang+(i-(n-1)/2)*.44+.06;
+      const d=(6+dep)*.55*q,L=10+18*q;
+      const x0=tx+Math.cos(a)*d,y0=ty+Math.sin(a)*d;
+      const x1=x0+Math.cos(a+.30)*L,y1=y0+Math.sin(a+.30)*L;
+      curve(x0,y0,(x0+x1)/2+Math.cos(a)*2.4,(y0+y1)/2+Math.sin(a)*2.4,x1,y1,
+            i%2?C.gold2:C.gold,.9+1*q,f*q);
+    }
+  }else if(dep>=1){                          // i rami interni: le prime foglie
+    for(let i=0;i<2;i++){
+      const q=cl((g-i*.22)/.5);if(q<=0)continue;
+      const a=ang+(i?-.44:.38);
+      const d=(7+dep)*.6*q,L=12+22*q;
+      const x0=tx+Math.cos(a)*d,y0=ty+Math.sin(a)*d;
+      const x1=x0+Math.cos(a+.28)*L,y1=y0+Math.sin(a+.28)*L;
+      curve(x0,y0,(x0+x1)/2+Math.cos(a)*2.6,(y0+y1)/2+Math.sin(a)*2.6,x1,y1,
+            i?C.gold2:C.gold,1+1*q,f*q);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- 5b
+   LA BOSCAGLIA E LE LUCI
+   La parte alta non resta vuota: il sottobosco si infittisce a ogni goccia,
+   di felci, fiori e rametti, fino a diventare una boscaglia. E sopra la
+   boscaglia galleggiano delle luci, verdi e rosse, a caso: sono cio' che da'
+   il rilievo alla notte.                                                          */
+const NPLANT=220,NLIGHT=80;
+let FOREST=[],LUMPS=[];
+
+function initBosco(){
+  FOREST=[];LUMPS=[];
+  for(let i=0;i<NPLANT;i++){
+    FOREST.push({x:24+R()*(W-48),th:2+i*.25+R()*.2,      // quando compare
+                 k:R(),h:60+R()*190,tilt:(R()-.5)*1.6,tint:R(),f:R()});
+  }
+  for(let i=0;i<NLIGHT;i++){
+    LUMPS.push({x:R()*W,y:30+R()*(G-30),z:R(),           // z: la profondita'
+                c:R()<.5?0:1,ph:R()*7,sp:.35+R()*.6,th:R()*14});
+  }
+}
+
+/* La felce: un foglione che si curva, con le foglioline ai due lati. */
+function felce(bx,by,tilt,h,g){
+  const seg=6;let px=bx,py=by;
+  for(let i=1;i<=seg;i++){
+    const t=i/seg;
+    const nx=bx+Math.sin(tilt*t)*h*.85*t, ny=by-h*(t-.18*t*t);
+    const ang=Math.atan2(ny-py,nx-px);
+    if(i<seg){
+      const ll=h*.27*(1-t*.72)*g;
+      for(const s of[-1,1]){
+        const a=ang+s*(1.15-.35*t);
+        line(nx,ny,nx+Math.cos(a)*ll,ny+Math.sin(a)*ll,C.fern,1.05,.5*g);
+      }
+    }
+    line(px,py,nx,ny,C.fern,1.25,.75*g);
+    px=nx;py=ny;
+  }
+}
+/* Il fiore: un gambo e una corolla di petali. */
+function fiore(bx,by,tilt,h,g,tint){
+  const tx=bx+Math.sin(tilt)*h*.45, ty=by-h;
+  line(bx,by,tx,ty,C.ink,1.05,.5*g);
+  const pet=5+Math.floor(tint*3), col=tint>.5?C.capL:C.ink;
+  for(let i=0;i<pet;i++){
+    const a=(i/pet)*Math.PI*2+tilt, l=h*.17*g;
+    line(tx,ty,tx+Math.cos(a)*l,ty+Math.sin(a)*l,col,.9,.7*g);
+  }
+  dot(tx,ty,1.7*g,tint>.5?C.capF:C.sugar,.8*g);
+}
+/* Il rametto: un arbusto con due rami e un germoglio. */
+function rametto(bx,by,tilt,h,g){
+  for(let b=0;b<3;b++){
+    const a=-Math.PI/2+(b-1)*.52+tilt*.3, L=h*(.62+b*.14);
+    const ex=bx+Math.cos(a)*L, ey=by+Math.sin(a)*L;
+    line(bx,by,ex,ey,C.tree,1.15,.6*g);
+    if(g>.55){
+      const a2=a+(b%2?.6:-.6);
+      line(ex,ey,ex+Math.cos(a2)*L*.38,ey+Math.sin(a2)*L*.38,C.fern,.95,.5*g);
+    }
+  }
+}
+/* L'erba: ciuffi sottili. */
+function erba(bx,by,h,g){
+  for(let i=0;i<4;i++){
+    const a=-Math.PI/2+(i-1.5)*.34, L=h*(.75+i*.12);
+    line(bx,by,bx+Math.cos(a)*L*.45,by+Math.sin(a)*L,C.moss,.95,.55*g);
+  }
+}
+
+/* Le lucciole: ronzano tra i rami, e portano con se un suono loro. */
+let FIRE=[],GLOW=null;
+function initLuciole(){
+  FIRE=[];
+  for(let i=0;i<18;i++){
+    const albergo=R()<.5?W*.28:W*.72;              // vivono tra i due alberi
+    FIRE.push({cx:albergo+(R()-.5)*280,cy:90+R()*540,
+               r1:22+R()*80,r2:12+R()*46,r3:8+R()*28,
+               p1:R()*7,p2:R()*7,p3:R()*7,p4:R()*7,sp:.45+R()*.75,
+               fq:(Math.PI*2)/(3.5+R()*3.5),ph:R()*7,      // il ritmo del lampo
+               sz:7+R()*8,th:R()*26});
+  }
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const g=c.getContext('2d');
+  const gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(246,255,150,1)');
+  gr.addColorStop(.20,'rgba(214,255,94,.50)');
+  gr.addColorStop(.55,'rgba(160,230,60,.12)');
+  gr.addColorStop(1,'rgba(160,230,60,0)');
+  g.fillStyle=gr;g.fillRect(0,0,64,64);
+  GLOW=c;
+}
+/* La deriva: somme di seni con fasi diverse, cioe' un volo disordinato. */
+function posaLucciola(f,T){
+  const t=T*f.sp;
+  return [f.cx+Math.sin(t*1.7+f.p1)*f.r1+Math.sin(t*3.3+f.p2)*f.r2,
+          f.cy+Math.cos(t*1.1+f.p3)*f.r2*.7+Math.sin(t*2.6+f.p4)*f.r3];
+}
+/* Il lampo, e il suono che nasce con lui. */
+function lucciole(){
+  for(const f of FIRE){
+    const g=cl((ndrops-f.th)/3);if(g<=0){f.prev=-2;continue}
+    const [fx,fy]=posaLucciola(f,T);
+    const s=Math.sin(T*f.fq+f.ph);
+    if(!STILL&&s>.92&&f.prev<=.92)suonoLucciola(fx);
+    f.prev=s;
+    const al=Math.pow((s+1)/2,10)*g;
+    if(al<.015)continue;
+    const r=f.sz*(1+al*.8);
+    x.globalAlpha=.07+al*.50;
+    x.drawImage(GLOW,fx-r*2.4,fy-r*2.4,r*4.8,r*4.8);
+    x.globalAlpha=al*.9;x.fillStyle='#f6ff96';
+    x.beginPath();x.arc(fx,fy,1+al*.9,0,7);x.fill();
+    x.globalAlpha=1;
+  }
+}
+
+/* Il sottobosco: ogni pianta ha la sua soglia, e la boscaglia si ispessisce. */
+function boscaglia(){
+  const D=1+.45*cl((ndrops-40)/120);
+  for(const p of FOREST){
+    const g=cl((ndrops-p.th)/2.2);if(g<=0)continue;
+    const h=p.h*g*D*respiro(T,p.x*.005+p.k*2.4);   // ogni pianta respira a modo suo
+    if(p.k<.42)felce(p.x,G,p.tilt,h,g);
+    else if(p.k<.70)fiore(p.x,G,p.tilt,h,g,p.tint);
+    else if(p.k<.88)rametto(p.x,G,p.tilt,h,g);
+    else erba(p.x,G,h,g);
+  }
+}
+/* Le luci: verdi e rosse, a caso, e pulsanti. */
+function luci(){
+  for(const L of LUMPS){
+    const g=cl((ndrops-L.th)/3);if(g<=0)continue;
+    const pul=.5+.5*Math.sin(T*L.sp+L.ph);
+    const al=(.20+.80*pul*pul)*(.30+.70*(1-L.z))*g;
+    dot(L.x,L.y,1.1+L.z*2.4,L.c?C.lumR:C.lumG,al);
+  }
+}
+
+/* La rete sotterranea: la scala di profondita', la fronte di bagnatura,
+   il passaggio dall'inchiostro all'acqua.                             */
+function ink(t,f){
+  if(t<=0)return;
+  x.globalAlpha=f*sm(cl(t/2))*.7;
+  x.strokeStyle=x.fillStyle=C.ink;x.lineWidth=1;x.font='12px Georgia,serif';
+  x.beginPath();x.moveTo(52,IS);x.lineTo(52,H*.93);x.stroke();
+  for(let i=0;i<4;i++)x.fillText(i*100+(i?'':' cm'),18,IS+i*H*.15+12);
+  const front=t*1.7,water=(t-12)/5;
+  for(const [a,b,c2,d,w,o] of I){
+    const k=sm(cl(front-o));if(!k)continue;
+    const br=.70+.36*Math.sin(T/RESPIRO*Math.PI*2-o*.10);   // l'acqua passa e torna
+    const wet=b>IS&&water>0&&(b-IS)/(H*.48)<water;
+    line(a,b,a+(c2-a)*k,b+(d-b)*k,wet?C.wet:C.ink,Math.max(.35,w*.8),f*.75*br)}
+}
+
+
+/* ---------------------------------------------------------------- 5 */
+/* Le gocce. Non cadono mai nello stesso punto e non seguono un ritmo:
+   ogni caduta, dove tocca, apre una radicazione nuova e un processo di
+   vita in quel punto preciso. Sotto il suolo una rete di capillari,
+   sopra un ciuffo di vegetazione. I processi si sommano: il terreno si
+   riempie, la rete madre si carica, e l'albero emerge dalla carica.  */
+const GAPMIN=2.4,GAPMAX=6.0;      // secondi fra una goccia e l'altra (il 30% piu' fitta)
+const FALL=1.7;                       // secondi di caduta: dal rilascio all'impatto (30% piu' lento)
+const VITA=40;                     // secondi di vita di una generazione
+let dseed=20261218,nextDrop=T0+FALL,roots=[],ndrops=0,tprimo=Infinity;   // tprimo: l'impatto della prima goccia
+
+/* Il caso delle gocce: xorshift32. Con il vecchio moltiplicatore (1103515245)
+   il prodotto superava la precisione esatta del double e la sequenza finiva
+   in un ciclo di due valori: le gocce cadevano sempre nello stesso punto.
+   Qui l'aritmetica e' a 32 bit esatti, e il periodo e' di 2^32-1.        */
+function rndDrop(){
+  dseed^=dseed<<13;dseed>>>=0;
+  dseed^=dseed>>>17;dseed>>>=0;
+  dseed^=dseed<<5;dseed>>>=0;
+  return dseed/4294967296;
+}
+
+/* La caduta non e' un punto a caso: il terreno ha bisogno di respiro e di
+   equilibrio. Una goccia non cade dove e' appena caduta un'altra, e le zone
+   della larghezza si riempiono a turno. Senza questo, la pioggia si accalcava
+   da una parte e lasciava il resto arido: misurato, il 13% delle coppie di
+   gocce in un minuto cadevano a meno di 60 px, con zone sbilanciate di 11
+   impatti e bande vuote di 420 px.
+
+   Il respiro vale 30 px, e la memoria dura 40 secondi: quanto una
+   generazione resta viva. Fuori da quel tempo la caduta precedente e' gia'
+   spenta, e una nuova puo' tornare sullo stesso punto senza che nessuno se
+   ne accorga. Le 9 zone, invece, si equilibrano da sole: la zona in
+   ritardo vince sempre, cosi' il campo non si affolla da una parte.        */
+const SEP=30,MEMT=40,ZONE=9;             // px di respiro, memoria (secondi), zone
+let hits=new Array(ZONE).fill(0),mem=[];
+function scegliX(T){
+  let migliore=null,mp=-1,riserva=null,rd=-1;
+  for(let i=0;i<12;i++){
+    const x=W*(.06+rndDrop()*.88);
+    let d=1e9;
+    for(const q of mem)if(T-q.t<MEMT)d=Math.min(d,Math.abs(x-q.x));
+    const z=Math.min(ZONE-1,Math.floor(x/W*ZONE));
+    const mx=Math.max.apply(null,hits);
+    const score=Math.min(d,420)+(mx-hits[z])*24;   // il vuoto conta quanto la vicinanza
+    if(d>=SEP){
+      if(mx-hits[z]>=1)return {x,z};               // respiro ed equilibrio: subito
+      if(score>mp){mp=score;migliore={x,z};}       // il respiro viene sempre prima
+    }else if(d>rd){rd=d;riserva={x,z};}            // troppo stretto: il piu' lontano
+  }
+  return migliore||riserva;
+}
+
+/* La radicazione: i capillari che nascono sotto il punto d'impatto. */
+function radicazione(x){
+  const S=[];const nb=6+Math.floor(rndDrop()*5);
+  for(let b=0;b<nb;b++){
+    let px=x,py=G,ang=Math.PI/2+(rndDrop()-.5)*1.7,len=55+rndDrop()*80,w=1.5+rndDrop()*1.4,d=0;
+    for(let k=0;k<10;k++){
+      const a=ang+(rndDrop()-.5)*.8;
+      const nx=px+Math.cos(a)*len,ny=py+Math.sin(a)*len;
+      S.push([px,py,nx,ny,w,d]);
+      if(rndDrop()<.6){
+        const a2=a+(rndDrop()-.5)*1.4,l2=len*.52,mx=nx+Math.cos(a2)*l2,my=ny+Math.sin(a2)*l2;
+        S.push([nx,ny,mx,my,w*.55,d+1.2]);
+        if(rndDrop()<.45){const a3=a2+(rndDrop()-.5)*1.4,l3=l2*.55;
+          S.push([mx,my,mx+Math.cos(a3)*l3,my+Math.sin(a3)*l3,w*.3,d+2.2]);}
+      }
+      px=nx;py=ny;len*=.85;w*=.82;d+=1.5;
+      if(py>H*.94)break;
+    }
+  }
+  return S;
+}
+
+/* Il ciuffo di vita che nasce sopra il punto d'impatto. */
+function ciuffo(x){
+  const P=[];
+  for(let i=0;i<9;i++)P.push([0,x+(rndDrop()-.5)*52,rndDrop()]);
+  for(let i=0;i<15;i++)P.push([1,x+(rndDrop()-.5)*120,rndDrop()]);
+  for(let i=0;i<3;i++)P.push([2,x+(rndDrop()-.5)*150,rndDrop()]);
+  for(let i=0;i<2;i++)P.push([3,x+(rndDrop()-.5)*90,rndDrop()]);
+  P.push([4,x+(rndDrop()-.5)*44,rndDrop()]);
+  return P;
+}
+
+/* Lo spruzzo: le gocce che l'impatto rilancia. */
+function spruzzo(x){
+  const Q=[];const nb=9+Math.floor(rndDrop()*6);
+  for(let i=0;i<nb;i++){
+    const ang=(rndDrop()-.5)*2.2, v=90+rndDrop()*90;
+    Q.push([x+(rndDrop()-.5)*10,G+4,Math.sin(ang)*v*.45,-Math.cos(ang)*v]);
+  }
+  return Q;
+}
+
+/* Una generazione: la goccia, la radicazione, il ciuffo, lo spruzzo. */
+function genera(x,t){
+  roots.push({x,t,S:radicazione(x),P:ciuffo(x),Q:spruzzo(x)});
+  ndrops++;
+}
+
+/* Il disegno di una generazione, al tempo T. */
+function disegna(r){
+  const a=T-r.t;
+  if(a<0){                                     // la goccia che cade
+    const k=cl(1+a/FALL),tip=-16+(G+16)*k*k;
+    if(SPR.complete&&SPR.naturalWidth){
+      const h=(25+k*22)*(G/768),w=h*.631;       // una goccia piccola: meta' della prima
+      const cx=r.x,cy=tip-h*.615;                                 // il bulbo guida, la punta e' la coda
+      const gr=x.createRadialGradient(cx,cy,0,cx,cy,w*2.6);         // l'alone largo
+      gr.addColorStop(0,'rgba(127,232,212,'+(.15*k).toFixed(3)+')');
+      gr.addColorStop(.42,'rgba(95,216,255,'+(.07*k).toFixed(3)+')');
+      gr.addColorStop(1,'rgba(127,232,212,0)');
+      x.globalAlpha=1;x.fillStyle=gr;
+      x.beginPath();x.arc(cx,cy,w*2.6,0,7);x.fill();
+      const gr2=x.createRadialGradient(cx,cy,0,cx,cy,w*.95);        // il nucleo
+      gr2.addColorStop(0,'rgba(206,255,250,'+(.34*k).toFixed(3)+')');
+      gr2.addColorStop(1,'rgba(127,232,212,0)');
+      x.fillStyle=gr2;
+      x.beginPath();x.arc(cx,cy,w*.95,0,7);x.fill();
+      for(let i=0;i<SCI.length;i++){                        // la scia: i trattini restano indietro
+        const im=SCI[i];if(!(im.complete&&im.naturalWidth))continue;
+        const dt=.18+i*.18,kp=cl(k-dt/FALL);if(kp<=0)continue;   // la scia resta indietro
+        const hp=(25+kp*22)*(G/768);
+        const sh=hp*(.38+i*.07),sw=sh*(im.naturalWidth/im.naturalHeight);
+        x.globalAlpha=(.58-i*.11)*cl(kp*2.2);
+        x.drawImage(im,r.x-sw/2,tip-h-sh*(.12+i*.80)-hp*.04,sw,sh);  // dietro la coda della goccia
+      }
+      x.globalAlpha=.45+.55*k;                   // la goccia: bulbo in basso, punta in alto
+      x.drawImage(SPR,r.x-w/2,tip-h,w,h);
+      x.globalAlpha=.20+.26*k;x.fillStyle=C.tip; // il riflesso, in alto
+      x.beginPath();x.ellipse(cx,cy-h*.13,w*.16,h*.07,0,0,7);x.fill();
+      x.globalAlpha=1;
+    }else dot(r.x,tip,2.5,C.drop,1);
+    return}
+  const f=cl(1-(a-18)/22);                       // la dissolvenza lenta
+  if(f<=0)return;
+  /* ---- L'IMPATTO: la fase che apre il processo --------------------
+     il punto d'impatto si accende, l'onda si apre sul piano del suolo,
+     lo spruzzo risale: da qui comincia la radicazione.                */
+  if(a<2.6){                                     // il punto si accende
+    const k=cl(1-a/2.6),R=44+k*26;
+    const gr=x.createRadialGradient(r.x,G,0,r.x,G,R);
+    gr.addColorStop(0,'rgba(224,255,252,'+(.34*k).toFixed(3)+')');
+    gr.addColorStop(.35,'rgba(143,233,255,'+(.16*k).toFixed(3)+')');
+    gr.addColorStop(.70,'rgba(127,232,212,'+(.07*k).toFixed(3)+')');
+    gr.addColorStop(1,'rgba(127,232,212,0)');
+    x.globalAlpha=1;x.fillStyle=gr;
+    x.beginPath();x.arc(r.x,G,R,0,7);x.fill();
+  }
+  if(a<.6){const k=cl(1-a/.6);x.globalAlpha=k*k*.95;x.fillStyle='#eafffb';  // il centro brucia
+    x.beginPath();x.ellipse(r.x,G,7*k+2.5,2*k+.6,0,0,7);x.fill();x.globalAlpha=1}
+  if(a<1.35){                                    // l'onda sul piano del suolo
+    const k=a/1.35;
+    x.globalAlpha=(1-k)*.85;x.strokeStyle=C.wave;x.lineWidth=2*(1-k)+.45;
+    x.beginPath();x.ellipse(r.x,G,12+k*54,2.4+k*8,0,0,7);x.stroke();
+    x.globalAlpha=(1-k)*.45;x.lineWidth=1.3*(1-k)+.3;
+    x.beginPath();x.ellipse(r.x,G,6+k*30,1.3+k*4.5,0,0,7);x.stroke();
+  }
+  if(a<.9){const k=sm(a/.9);x.globalAlpha=(1-k)*.9;x.strokeStyle=C.drop;      // il lampo
+    x.beginPath();x.ellipse(r.x,G,k*40,k*5,0,0,7);x.stroke()}
+  if(a<.55){const k=sm(a/.55);x.globalAlpha=(1-k)*.30;x.strokeStyle=C.drop;   // il lampo breve
+    for(let i=0;i<3;i++){x.beginPath();x.ellipse(r.x,G,(7+i*12)*k,(1.2+i*2.4)*k,0,0,7);x.stroke()}}
+  if(a<.3){x.globalAlpha=(1-a/.3)*.05;x.fillStyle='#cffff4';x.fillRect(0,0,W,H);x.globalAlpha=1}
+  if(a<.9){                                      // lo spruzzo
+    for(const q of r.Q){
+      const px=q[0]+q[2]*a,py=q[1]+q[3]*a+450*a*a;
+      if(py>G+2)continue;
+      const al=cl(1-a/.9)*f;
+      dot(px,py,.9+1*al,C.drop,al*.9);
+    }
+  }
+  const front=(a-.45)*1.9;                       // la fronte di bagnatura scende
+  for(const q of r.S){
+    const k=sm(cl(front-q[4]));if(!k)continue;
+    const d=Math.hypot(q[2]-r.x,q[3]-G);
+    const li=(Math.floor(d/30-T*.2)%LUM.length+LUM.length)%LUM.length;
+    line(q[0],q[1],q[0]+(q[2]-q[0])*k,q[1]+(q[3]-q[1])*k,LUM[li],Math.max(.35,q[4]*.85),f*.8);
+    if(a<1.8){const q2=1-a/1.8;          // la luce scende con la radicazione
+      line(q[0],q[1],q[0]+(q[2]-q[0])*k,q[1]+(q[3]-q[1])*k,C.tip,Math.max(.35,q[4]*.7),q2*q2*.6)}
+  }
+  const u=(H-G)/24;
+  for(const q of r.P){
+    const k=sm(cl((a-.6-q[0]*2.2)/2.6));if(!k)continue;
+    if(q[0]===0)dot(q[1],G+Math.sin(q[1])*2,2.4*k,C.algae,f*.6,0);
+    else if(q[0]===1)line(q[1],G,q[1]+Math.sin(q[1])*u,G-(1+q[2]*1.4)*u*k,C.moss,2.4,f*.8);
+    else if(q[0]===2)tree(q[1],G,-Math.PI/2,u*3,3,k*(.7+q[2]*.7),f);
+    else if(q[0]===3){
+      for(let sg=-1;sg<=1;sg+=2){let px=q[1],py=G;
+        for(let i=1;i<=7*k;i++){const nx=q[1]+sg*i*u*.42,ny=G-i*u*1.45+i*i*u*.12;
+          line(px,py,nx,ny,C.fern,1.4,f*.8);px=nx;py=ny}}}
+    else{
+      const hh=(40+q[2]*40)*k,xx=q[1];
+      x.globalAlpha=f*.85;x.strokeStyle=C.capL;x.lineWidth=2.4;
+      x.beginPath();x.moveTo(xx,G);x.quadraticCurveTo(xx+3,(G+G-hh)/2,xx,G-hh);x.stroke();
+      x.globalAlpha=f*.25;x.fillStyle=C.capG;x.beginPath();x.ellipse(xx,G-hh,13*k+7,9*k+5,0,Math.PI,0);x.fill();
+      x.globalAlpha=f*.9;x.fillStyle=C.capF;x.beginPath();x.ellipse(xx,G-hh,11*k+5,7*k+3,0,Math.PI,0);x.fill();
+    }
+  }
+}
+
+function frame(now){
+  start??=now;
+  if(paused&&!STILL){requestAnimationFrame(frame);return}   // il tempo resta fermo
+  T=STILL||((now-start-hold)/1000+T0);
+
+  /* le gocce: quando il tempo arriva, una nuova caduta */
+  while(nextDrop-FALL<=T){           // la goccia e' rilasciata FALL secondi prima dell'impatto
+    const primo=!ndrops;
+    const xx=primo?W*.5:scegliX(T).x;             // la prima cade al centro
+    genera(xx,nextDrop);
+    const zz=Math.min(ZONE-1,Math.floor(xx/W*ZONE));
+    for(let i=0;i<ZONE;i++)hits[i]*=.962;          // le zone vecchie dimenticano
+    hits[zz]+=1;
+    mem.push({x:xx,t:nextDrop});
+    while(mem.length&&T-mem[0].t>MEMT)mem.shift(); // la memoria dura una generazione
+    if(!STILL)suonoCaduta(xx);                     // la nota scende con la goccia
+    if(primo)tprimo=nextDrop;
+    nextDrop+=GAPMIN+rndDrop()*(GAPMAX-GAPMIN);
+  }
+  for(let i=roots.length-1;i>=0;i--)if(T-roots[i].t>VITA+8)roots.splice(i,1);
+
+  BATCH=new Map();
+  x.globalCompositeOperation='source-over';x.globalAlpha=1;x.shadowBlur=0;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  x.globalCompositeOperation='lighter';
+
+  /* la rete madre dorme finche' la prima goccia non ha toccato terra */
+  const sveglia=cl((T-tprimo)/1.1);
+
+  /* la linea del suolo */
+  x.strokeStyle=C.ground;x.lineWidth=1;x.globalAlpha=.35*sveglia;
+  x.beginPath();x.moveTo(0,G);x.lineTo(W,G);x.stroke();
+
+  /* il disegno dell'albero madre, in grigio, sotto tutto */
+  x.lineCap='round';x.shadowBlur=0;x.strokeStyle=C.tree;x.lineWidth=.7;
+  x.globalAlpha=.40*sm(T/2)*sveglia;x.beginPath();
+  for(const s of segs){x.moveTo(s.px,s.py);x.quadraticCurveTo(s.mx,s.my,s.nx,s.ny)}
+  x.stroke();
+
+  /* le generazioni: ognuna vive nel punto in cui e' caduta la goccia */
+  for(const r of roots)disegna(r);
+
+  /* i suoni: l'impatto, e la crescita che segue la fronte di bagnatura */
+  if(!STILL&&AC){
+    for(const r of roots){
+      if(!r.snd&&T>=r.t){
+        r.snd=true;suonoImpatto(r.x);
+        const n=5+((Math.random()*5)|0);
+        for(let i=0;i<n;i++)suonoCrescita(r.x,.1+Math.random()*2.3);
+      }
+    }
+    if(DRONE)DRONE.gain.setTargetAtTime(SUONO?.010+.042*cl(ndrops/45):0,AC.currentTime,1.2);
+  }
+
+  /* le radici madri: crescono, pulsano, invecchiano, e si accendono
+     a colori alternati: bande di luce che camminano verso l'esterno */
+  for(const s of segs){
+    let k=sm(cl((T-s.t)/s.d));if(!k)continue;
+    const h=Math.abs(s.nx*7+s.ny*13)%10;let life=1,dead=false;
+    if(!s.root&&h<3.5&&T>16){const ph=((T+h*2.3)%8)/8;if(ph>.75)k=sm((ph-.75)*4);else if(ph>.5){life=1-(ph-.5)*4;dead=true}}
+    const dist=Math.hypot(s.nx-W/2,s.ny-G);
+    const wave=Math.pow(.5+.5*Math.sin(dist/45-T*3),8);
+    const li=(Math.floor(dist/34-T*.26)%LUM.length+LUM.length)%LUM.length;
+    x.strokeStyle=dead?C.dead:LUM[(li+(s.root?2:0))%LUM.length];
+    x.globalAlpha=cl((.30+.70*wave*cl((T-14)/3))*life*sveglia*respiro(T,2.4));x.lineWidth=s.w;x.shadowBlur=0;
+    const ax=s.px+(s.mx-s.px)*k, ay=s.py+(s.my-s.py)*k;
+    const ex=ax+(s.mx+(s.nx-s.mx)*k-ax)*k, ey=ay+(s.my+(s.ny-s.my)*k-ay)*k;
+    x.beginPath();x.moveTo(s.px,s.py);x.quadraticCurveTo(ax,ay,ex,ey);x.stroke();
+    if(k<1)dot(ex,ey,1.6,C.tip,1);
+    if(T>14&&h>9.2&&k>=1){let u=(T*.6+h*7)%1;const sugar=h>9.6;if(!sugar)u=1-u;const v=1-u;
+      dot(v*v*s.px+2*v*u*s.mx+u*u*s.nx,v*v*s.py+2*v*u*s.my+u*u*s.ny,2,sugar?C.sugar:C.water,1)}
+  }
+
+  /* la rete madre: la scala di profondita', la fronte di bagnatura */
+  ink((ndrops*1.3+1)/1.7*(1+.08*Math.sin(T/RESPIRO*Math.PI*2+1.3)),.9*sveglia);
+
+  /* l'albero emerge dalla carica accumulata dalle gocce */
+  const kt=sm(cl((ndrops-4)/14));
+  if(kt>0){const u=(H-G)/24;
+    for(const [i,fx] of [.28,.72].entries()){
+      tree(W*fx,G,-Math.PI/2,u*6,6,kt*8,1);
+      for(const t of TIPS)foglie(W*fx+t.x,G+t.y,t.a,t.d,kt*respiro(T,fx*3.1+t.x*.006+t.d*.45),1);   // l'oro sulle cime
+    }}
+
+  /* la boscaglia e le luci: la parte alta si riempie, piano piano */
+  boscaglia();
+  luci();
+  lucciole();                    // ronzano tra i rami
+
+  flush();
+  if(!STILL||!SPR.complete)requestAnimationFrame(frame);   // il fotogramma attende lo sprite
+}
+
+/* ---------------------------------------------------------------- 6 */
+function fit(){
+  const k=Math.min(innerWidth/VW,innerHeight/VH);
+  c.style.width=(VW*k)+'px';c.style.height=(VH*k)+'px';
+  foot.style.setProperty('--k',k);
+}
+let rz=null;
+addEventListener('resize',()=>{
+  fit();                                   // solo la scala, subito e leggero
+  clearTimeout(rz);
+  rz=setTimeout(()=>{const keep=T;init();start=performance.now()-hold-(keep-T0)*1000;if(STILL)frame(performance.now())},250);  // la geometria si ricostruisce a calma, il tempo no
+});
+const pPlay=document.getElementById('pPlay'),pStop=document.getElementById('pStop'),
+      pReload=document.getElementById('pReload');
+function setPaused(p){                 // ferma il tempo: nessun salto alla ripresa
+  if(p===paused)return;
+  if(p)holdAt=performance.now(); else hold+=performance.now()-holdAt;
+  paused=p;document.body.classList.toggle('paused',p);
+}
+/* Ricomincia: il nero, e una goccia al centro. */
+function riavvia(){
+  roots=[];ndrops=0;dseed=20261218;tprimo=Infinity;hits=new Array(ZONE).fill(0);mem=[];
+  nextDrop=T0+FALL;T=0;start=null;hold=0;holdAt=0;
+  paused=false;document.body.classList.remove('paused');
+  init();
+  start=performance.now();
+}
+pPlay.addEventListener('click',()=>setPaused(false));
+pStop.addEventListener('click',()=>setPaused(true));
+pReload.addEventListener('click',()=>riavvia());
+addEventListener('keydown',e=>{
+  if(e.key==='p'||e.key==='P')setPaused(!paused);
+  if(e.key==='r'||e.key==='R')riavvia();
+  if(e.key==='a'||e.key==='A')toggleAudio();
+  if(e.key==='f'||e.key==='F'){
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+});
+/* ---------------------------------------------------------------- 7
+   L'AUDIO
+   Due suoni, non musica: la caduta della goccia (una nota che scende
+   insieme alla goccia e arriva a terra nel punto esatto dell'impatto) e la
+   crescita delle radici (grani brevi, a caso, che seguono la fronte di
+   bagnatura). Tutto e' generato dal vivo: nessun file audio, il pezzo resta
+   un file unico e silenzioso finche' non si tocca qualcosa.            */
+let AC=null,MASTER=null,DRONE=null,NOISE=null,SUONO=true;
+const NOTE=[293.66,349.23,392.00,440.00,523.25,587.33];   // re minore pentatonico
+
+function initAudio(){
+  if(AC)return;
+  const Ctor=window.AudioContext||window.webkitAudioContext;if(!Ctor)return;
+  AC=new Ctor();
+  AC.onstatechange=()=>statoAudio();
+  const comp=AC.createDynamicsCompressor();
+  comp.threshold.value=-20;comp.ratio.value=5;comp.connect(AC.destination);
+  MASTER=AC.createGain();MASTER.gain.value=.8;MASTER.connect(comp);
+  const len=Math.floor(AC.sampleRate*2.8),buf=AC.createBuffer(2,len,AC.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);
+    for(let i=0;i<len;i++){const t=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-t,3.4)*(i<300?i/300:1)}}
+  const conv=AC.createConvolver();conv.buffer=buf;
+  const wet=AC.createGain();wet.gain.value=.45;
+  MASTER.connect(conv);conv.connect(wet);wet.connect(comp);
+  const flt=AC.createBiquadFilter();flt.type='lowpass';flt.frequency.value=260;
+  DRONE=AC.createGain();DRONE.gain.value=0;
+  for(const [f,a] of [[55,1],[82.5,.65],[110,.3]]){
+    const o=AC.createOscillator();o.type=f>100?'triangle':'sine';o.frequency.value=f;
+    const g=AC.createGain();g.gain.value=a;o.connect(g);g.connect(flt);o.start();
+  }
+  flt.connect(DRONE);DRONE.connect(MASTER);
+  const lfo=AC.createOscillator();lfo.frequency.value=.05;
+  const lg=AC.createGain();lg.gain.value=90;lfo.connect(lg);lg.connect(flt.frequency);lfo.start();
+}
+function svegliaAudio(){
+  initAudio();
+  if(AC&&AC.state==='suspended')AC.resume();
+  statoAudio();
+}
+function rumoreAC(){
+  if(NOISE)return NOISE;
+  const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  NOISE=b;return NOISE;
+}
+function panAC(x){const p=AC.createStereoPanner();p.pan.value=cl((x/W)*2-1)*.75;return p}
+
+/* La caduta: la nota scende con la goccia, e tocca terra con lei. */
+function suonoCaduta(x){
+  if(!AC||!SUONO)return;
+  const now=AC.currentTime+.01;
+  const base=NOTE[(Math.random()*NOTE.length)|0]*(Math.random()<.25?2:1);
+  const p=panAC(x),g=AC.createGain();
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(.10,now+.05);
+  g.gain.exponentialRampToValueAtTime(.0001,now+FALL*1.05);
+  const o=AC.createOscillator();o.type='sine';
+  o.frequency.setValueAtTime(base*2.6,now);
+  o.frequency.exponentialRampToValueAtTime(base*.85,now+FALL);
+  o.connect(g);
+  const o2=AC.createOscillator();o2.type='triangle';
+  o2.frequency.setValueAtTime(base*5.2,now);
+  o2.frequency.exponentialRampToValueAtTime(base*1.7,now+FALL);
+  const g2=AC.createGain();g2.gain.value=.09;o2.connect(g2);g2.connect(g);
+  g.connect(p);p.connect(MASTER);
+  o.start(now);o2.start(now);o.stop(now+FALL*1.1);o2.stop(now+FALL*1.1);
+}
+/* L'impatto: un colpo morbido e breve. */
+function suonoImpatto(x){
+  if(!AC||!SUONO)return;
+  const now=AC.currentTime+.005,p=panAC(x);
+  const src=AC.createBufferSource();src.buffer=rumoreAC();src.loop=true;
+  const bp=AC.createBiquadFilter();bp.type='bandpass';
+  bp.frequency.value=900+Math.random()*700;bp.Q.value=1.4;
+  const g=AC.createGain();
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.085,now+.008);
+  g.gain.exponentialRampToValueAtTime(.0001,now+.22);
+  src.connect(bp);bp.connect(g);g.connect(p);p.connect(MASTER);
+  src.start(now);src.stop(now+.3);
+  const o=AC.createOscillator();o.type='sine';
+  o.frequency.setValueAtTime(150,now);o.frequency.exponentialRampToValueAtTime(48,now+.16);
+  const g2=AC.createGain();
+  g2.gain.setValueAtTime(0,now);g2.gain.linearRampToValueAtTime(.105,now+.01);
+  g2.gain.exponentialRampToValueAtTime(.0001,now+.25);
+  o.connect(g2);g2.connect(p);
+  o.start(now);o.stop(now+.3);
+}
+/* La crescita: grani brevi che seguono la fronte di bagnatura. */
+function suonoCrescita(x,t){
+  if(!AC||!SUONO)return;
+  const now=AC.currentTime+t,p=panAC(x+(Math.random()-.5)*180);
+  const src=AC.createBufferSource();src.buffer=rumoreAC();
+  const bp=AC.createBiquadFilter();bp.type='bandpass';
+  bp.frequency.value=500+Math.random()*2600;bp.Q.value=4+Math.random()*8;
+  const dur=.10+Math.random()*.22,g=AC.createGain();
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(.024+Math.random()*.032,now+.008);
+  g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  src.connect(bp);bp.connect(g);g.connect(p);p.connect(MASTER);
+  src.start(now);src.stop(now+dur+.1);
+  if(Math.random()<.45){                    // a volte un germoglio, con una nota
+    const o=AC.createOscillator();o.type='sine';
+    o.frequency.value=NOTE[(Math.random()*NOTE.length)|0]*2;
+    const g2=AC.createGain();
+    g2.gain.setValueAtTime(0,now);g2.gain.linearRampToValueAtTime(.05,now+.02);
+    g2.gain.exponentialRampToValueAtTime(.0001,now+.5+Math.random()*.5);
+    o.connect(g2);g2.connect(p);o.start(now);o.stop(now+1.2);
+  }
+}
+/* La lucciola: un campanello alto e sottile, il suono che non c'era prima. */
+function suonoLucciola(x){
+  if(!AC||!SUONO)return;
+  const now=AC.currentTime+.01;
+  const base=[1046.5,1174.7,1318.5,1568,1760][(Math.random()*5)|0];
+  const p=panAC(x+(Math.random()-.5)*160);
+  const g=AC.createGain();
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(.028+Math.random()*.020,now+.006);
+  g.gain.exponentialRampToValueAtTime(.0001,now+.9+Math.random()*.9);
+  const o=AC.createOscillator();o.type='sine';o.frequency.value=base;
+  const o2=AC.createOscillator();o2.type='sine';o2.frequency.value=base*2.01;
+  const g2=AC.createGain();g2.gain.value=.28;
+  o.connect(g);o2.connect(g2);g2.connect(g);
+  g.connect(p);p.connect(MASTER);
+  o.start(now);o2.start(now);o.stop(now+2.2);o2.stop(now+2.2);
+}
+
+/* Il suono si accende al primo tocco, e si spegne con il pulsante. */
+const pAudio=document.getElementById('pAudio');
+function toggleAudio(){
+  SUONO=!SUONO;
+  document.body.classList.toggle('mute',!SUONO);
+  if(SUONO)svegliaAudio();
+  if(AC&&MASTER)MASTER.gain.setTargetAtTime(SUONO?.8:0,AC.currentTime,.05);
+  if(AC&&DRONE)DRONE.gain.setTargetAtTime(0,AC.currentTime,.1);
+}
+function statoAudio(){
+  const spento=!SUONO;
+  document.body.classList.toggle('mute',spento);
+  document.body.classList.toggle('sospeso',!spento&&(!AC||AC.state!=='running'));
+}
+pAudio.addEventListener('click',()=>{
+  const partito=AC&&AC.state==='running';
+  svegliaAudio();
+  if(partito)toggleAudio(); else statoAudio();   // il primo tocco avvia, il secondo spegne
+});
+addEventListener('pointerdown',svegliaAudio);
+addEventListener('keydown',svegliaAudio);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)svegliaAudio()});
+statoAudio();
+
+try{if(navigator.userActivation&&navigator.userActivation.hasBeenActive)initAudio();}catch(e){}
+init();fit();requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
