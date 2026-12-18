@@ -128,7 +128,7 @@ preciso, mai lo stesso.
 
 | file | cosa è |
 |---|---|
-| `NET.html` | **la versione di installazione**: verticale 1080×1920, processo continuo |
+| `index.html` | **la versione di installazione**: verticale 1080×1920, processo continuo |
 | `NET-originale.html` | l'originale 16:9 in orizzontale, intatto (riferimento) |
 | `src/serve.py` | server statico con supporto HTTP Range + endpoint `POST /_save` |
 | `src/build-sprite.py` | ricava goccia e scia dalla PNG originale e produce i data URI |
